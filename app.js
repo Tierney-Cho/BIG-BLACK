@@ -16,7 +16,8 @@ const DECO = {
   green: [[567, 1095], [739, 264, 220, 43952, 1197, 145, 268, 600, 663], 739],
   blue: [[179, 180], [222, 66, 219, 5228, 4616, 600, 658, 15700, 1444], 222],
   red: [[1438, 1439], [215, 67, 1537, 1518, 1823, 658, 20920, 4616, 15700], 215],
-  album: [[1095, 562], [67, 222, 1098, 88, 1518, 13846, 1100, 13358, 1823], 67] };
+  album: [[1095, 562], [67, 222, 1098, 88, 1518, 13846, 1100, 13358, 1823], 67],
+  photos: [[1438, 254], [1447, 3963, 15226, 658, 218, 1518, 5228, 1819, 4616]] };
 
 /* ---------- 窗口长头发 ---------- */
 const hair = (k, t = '') => `<div class="hair b w-${k}" aria-hidden="true"><img src="hb-${k}.webp" alt=""></div><div class="hair f w-${k}"><img src="hf-${k}.webp" alt="">${t}</div>`;
@@ -85,9 +86,10 @@ const WHO = {
 const LABEL = { name: ['昵稱', '姓名'], sex: ['性別', '性别'], age: ['年齡', '年龄'], home: ['來自', '籍贯'], hair: ['髮型', '身高'], edu: ['學歷', '学历'], party: ['家族', '部门'], job: ['職業', '职务'], date: ['加入', '入职日期'], skill: ['絕招', '特长'], self: ['簽名', '自我评价'], tel: ['死黨', '紧急联系人'] };
 const wa = t => `<span class="st">${t}</span><span class="s2">${t}</span><span class="f">${t}</span>`;
 
+const MORE = {yellow: 'I2572 I2508 I2503 I2567 D6476 I2640', green: 'I2551 I2553 I2546 I2557 I2654 I2545', blue: 'I2580 I2582 I2587 I2646 D6483 I2494', red: 'I2536 I2529 I2539 I2641 D6654 I2528'};
 const reply = c => c.map(([n, a, t, d = ''], i) => `<li><i class="av" style="--i:${a}">${AVA[a] ? gif("f", AVA[a]) : ""}</i><span><b>${n}<small>${d && d + "　"}${i + 1}樓</small></b>${t}</span></li>`).join('');
 $('#kids').innerHTML = Object.entries(WHO).map(([k, w], i) => `<section class="kid ${i % 2 ? 'r' : ''}" id="${k}"><div class="wrap"><div class="g">
-<div class="pics">${w.pics.map(([s, a]) => `<button class="ph" data-p="0" data-s="${s}"><img src="${s}.webp" alt="${a}" loading="lazy"></button>`).join('')}</div>
+<div class="pics">${w.pics.map(([s, a]) => `<button class="ph" data-p="0" data-s="${s}"><img src="${s}.webp" alt="${a}" loading="lazy"></button>`).join('')}${MORE[k].split(' ').map(n => `<button class="ph" data-s="z-${n}"><img src="z-${n}.webp" alt="${w.nick}" loading="lazy"></button>`).join('')}</div>
 <div><div class="head"><article class="log"><div class="bar">${w.nick}</div><div class="pd">${w.log.map(t => `<p>${t}</p>`).join('')}<p class="meta" style="color:var(--h)">閱讀(${w.read}) 評論(${w.cm.length})　${w.date}</p>
 <ul class="cm">${reply(w.cm)}</ul></div></article>${hair(k, `<h2 class="wa">${wa(w.title)}</h2>`)}</div><div class="strip" aria-hidden="true">${gif("f", DECO[k][2]).repeat(k === "x" ? 0 : 12)}</div>
 <div class="id" aria-hidden="true">${`<img src="id-${k}.webp" alt="">`.repeat(4)}</div></div></div></div></section>`).join('');
@@ -103,18 +105,33 @@ $('#eq').innerHTML = '<i></i>'.repeat(22);
 
 /* ---------- 相册 ---------- */
 const PH = [['p1', '合照'], ['p2', '拿獎狀'], ['p3', '店裏'], ['p4', '店裏'], ['p5', '店裏'], ['p6', '合照'], ['p7', '洗頭'], ['g1', '妖娆'], ['g2', '習慣'], ['g3', '阳光'], ['g4', '相思'], ['c1', '髮夾'], ['c2', '獎狀'], ['n1', '相思'], ['n2', '阳光'], ['n3', '妖娆'], ['n4', '習慣'], ['n5', '妖娆'], ['n6', '妖娆'], ['n7', '妖娆'], ['n8', '妖娆'], ['n9', '妖娆'], ['n10', '妖娆'], ['n11', '阳光 妖娆'], ['n12', '相思 阳光'], ['n13', '相思 習慣'], ['n14', '妖娆 習慣'], ['t1', '④個亾の大頭貼'], ['t2', '妖娆の大頭貼'], ['t3', '兩個亾の大頭貼'], ['id-yellow', '阳光 ②寸'], ['id-red', '妖娆 ②寸'], ['id-green', '習慣 ②寸'], ['id-blue', '相思 ②寸']];
+/* 相冊：[名字, 照片們]，前三張疊在封面上 */
+const BOOK = [['店裏', 'I2625 D6538 D6369 I2490 I2492 I2489 I2493 I2494 I2530 D6454 D6439 D6365 D6465 D6467 D6539 I2623 I2624 I2626'],
+  ['門口', 'I2505 I2528 I2524 I2502 I2501 I2500 I2497 I2545 I2560 I2578'],
+  ['優琇員笁', 'I2614 I2606 I2599 I2589 I2590 I2594 I2597 I2601 I2602 I2604 I2609 I2610 I2618'],
+  ['逛街', 'I2517 D6348 D6353 D6403 I2519 I2522 I2523 D6361 D6552'],
+  ['小賣部', 'D6560 D6562 D6565 D6512 D6564 D6573'],
+  ['騎單車', 'I2628 D6586 I2632 D6591 I2633 I2643'],
+  ['兲黑ㄋ', 'D6629 D6580 D6613 D6604 I2636 I2648 I2650 I2665 I2669'],
+  ['大黑', 'D6689 D6701 D6709 D6710 D6697 D6654 D6678'],
+  ['阳光', 'I2573 D6476 I2508 I2572 I2498 I2503 I2510 I2512 I2574 I2576 I2568 I2567 I2638 I2640 D6316 D6328'],
+  ['習慣', 'I2552 I2547 I2654 I2551 I2553 I2556 I2546 I2557 I2657'],
+  ['相思', 'I2580 I2646 D6483 I2582 I2579 I2587'],
+  ['妖娆', 'I2536 I2529 D6485 I2535 I2538 I2539 I2543 I2641 I2645 I2662 D6723 D6722']];
+BOOK.forEach(([t, l], b) => l.split(' ').forEach(n => PH.push(['z-' + n, t, b + 1])));
+$('#books').innerHTML = BOOK.map(([t, l]) => { const a = l.split(' '); return `<button class="bk" data-s="z-${a[0]}"><span class="cv">${[2, 1, 0].map(n => `<img src="z-${a[n]}.webp" alt="" loading="lazy">`).join('')}</span><b>${t}</b><small>（${a.length}）張</small></button>`; }).join('');
 $('#film').innerHTML = [27, 6, 23, 1, 28, 5, 25, 3, 29, 15, 4, 24, 0, 26, 20, 22, 2, 18, 12, 16, 21].map(i => `<figure><button class="ph" data-p="${i}"><img src="${PH[i][0]}.webp" alt="${PH[i][1]}" loading="lazy"></button><figcaption>${PH[i][1]}</figcaption></figure>`).join('');
 $('#gr').innerHTML = [0, 7, 8, 9, 10].map(i => `<button class="ph" data-p="${i}"><img src="${PH[i][0]}.webp" alt="${PH[i][1]}" loading="lazy"></button>`).join('');
-let cur = 0, back; const lb = $('#lb'), show = i => { cur = (i + PH.length) % PH.length; $('#lbi').src = `${PH[cur][0]}.webp`; $('#lbi').alt = $('#lbc').textContent = PH[cur][1]; $('#lbn').textContent = `相冊 ${cur + 1}/${PH.length}`; if (!lb.classList.contains('on')) { lb.classList.add('on'); $('#lbx').focus(); } };
+let cur = 0, back; const lb = $('#lb'), grp = b => PH.map((x, i) => (x[2] || 0) === b ? i : -1).filter(i => i >= 0), show = i => { cur = i; const G = grp(PH[cur][2] || 0); $('#lbi').src = `${PH[cur][0]}.webp`; $('#lbi').alt = $('#lbc').textContent = PH[cur][1]; $('#lbn').textContent = `${PH[cur][2] ? BOOK[PH[cur][2] - 1][0] : '相冊'} ${G.indexOf(cur) + 1}/${G.length}`; if (!lb.classList.contains('on')) { lb.classList.add('on'); $('#lbx').focus(); } };
 const shut = () => { lb.classList.remove('on'); back?.focus({ preventScroll: true }); };
-$('#lbp').onclick = () => show(cur - 1); $('#lbq').onclick = () => show(cur + 1); $('#lbx').onclick = shut; lb.onclick = e => e.target === lb && shut();
-addEventListener('keydown', e => { if (!lb.classList.contains('on')) return; if (e.key === 'Escape') shut(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+const turn = d => { const G = grp(PH[cur][2] || 0); show(G[(G.indexOf(cur) + d + G.length) % G.length]); }; $('#lbp').onclick = () => turn(-1); $('#lbq').onclick = () => turn(1); $('#lbx').onclick = shut; lb.onclick = e => e.target === lb && shut();
+addEventListener('keydown', e => { if (!lb.classList.contains('on')) return; if (e.key === 'Escape') shut(); if (e.key === 'ArrowLeft') turn(-1); if (e.key === 'ArrowRight') turn(1); });
 
 /* ---------- 跳转 ---------- */
 const go = (id, plus = 0) => { const el = $('#' + id); scr.scrollTo({ top: el.getBoundingClientRect ? offs(el) + plus : 0, behavior: calm ? 'auto' : 'smooth' }); };
 const offs = el => { let y = 0; while (el && el !== scr) { y += el.offsetTop; el = el.offsetParent; } return y; };
 document.addEventListener('click', e => {
-  const p = e.target.closest('[data-p]'), g = e.target.closest('[data-go]'), a = e.target.closest('a[href^="#"]');
+  const p = e.target.closest('[data-p],[data-s]'), g = e.target.closest('[data-go]'), a = e.target.closest('a[href^="#"]');
   if (p) { back = p; const s = p.dataset.s && PH.findIndex(x => x[0] === p.dataset.s); show(s != null && s >= 0 ? s : +p.dataset.p); }
   else if (g) go(g.dataset.go);
   else if (a) { e.preventDefault(); go(a.getAttribute('href').slice(1)); }
@@ -348,7 +365,7 @@ function fit() {
   const n = ver === 'm' ? 2 : 4; $('#mq').textContent = MQ.repeat(n); $('#mq').style.animationDuration = n * 10 + 's'; // 手机上字条短一点，省显存
   $$('#sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ver)); measure(); gok = false; if (seeG) gateSet();
 }
-$('#sw').onclick = e => { const v = e.target.dataset.v; if (!v || v === ver) return; const all = ['home', 'yellow', 'green', 'blue', 'red', 'album', 'gate', 'set', 'cut', 'last', 'after'], y = scr.scrollTop, id = all.filter(i => offs($('#' + i)) <= y + 5).pop() || 'home', q = (y - offs($('#' + id))) / $('#' + id).offsetHeight; ver = v; fit(); scr.scrollTop = offs($('#' + id)) + q * $('#' + id).offsetHeight; };
+$('#sw').onclick = e => { const v = e.target.dataset.v; if (!v || v === ver) return; const all = ['home', 'yellow', 'green', 'blue', 'red', 'album', 'photos', 'gate', 'set', 'cut', 'last', 'after'], y = scr.scrollTop, id = all.filter(i => offs($('#' + i)) <= y + 5).pop() || 'home', q = (y - offs($('#' + id))) / $('#' + id).offsetHeight; ver = v; fit(); scr.scrollTop = offs($('#' + id)) + q * $('#' + id).offsetHeight; };
 if (!SHOW_SWITCH) $('#sw').remove();
 /* 满屏飘的小图：跟着人走，滑到谁的空间就换谁的。厂门口、剪头发、简历那几段不飘 */
 const floats = (k, f) => f.map((i, n) => { const up = n % 3 === 2, d = 15 + (n * 7) % 13; return gif('f', i, 'fly', `${up ? `left:${6 + (n * 31) % 76}%;top:auto;bottom:0` : `top:${(9 + n * 23) % 86}%`};--m:${up ? 'rise' : 'fly'};--d:${d}s;--y:${-((n * .37 + .2) % 1 * d).toFixed(1)}s;--r:${n % 2 && !up ? 'reverse' : 'normal'};--k:${[1, 1.35, .85, 1.5, 1.1][n % 5]}`); }).join('');
