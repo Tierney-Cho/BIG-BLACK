@@ -10,7 +10,13 @@ const QZ = 'https://qzone2000.com/library/', path = { p: i => `pendant/${i}.gif`
 const gif = (k, i, cls = '', css = '') => `<img class="gf ${cls}" src="${k}-${i}.gif" data-r="${QZ + path[k](i)}" alt="" loading="lazy" style="${css}">`;
 addEventListener('error', e => { const t = e.target; if (t.tagName !== 'IMG' || !t.classList.contains('gf')) return; if (t.dataset.r) { t.src = t.dataset.r; t.removeAttribute('data-r'); } else t.remove(); }, true);
 const AVA = [214, 215, 739, 219, 1098, 88, 264, 663, 222, 67, 1537, 612, 66, 220, 144, 145];
-const DECO = { home: [[82, 562], [1447, 222, 145]], yellow: [[254, 62], [1447, 214, 612], 1447], green: [[567, 1095], [739, 264, 220], 739], blue: [[179, 180], [222, 66, 219], 222], red: [[256, 62], [215, 67, 1537], 215], album: [[1095, 562], [67, 222, 1098, 88], 67] };
+const DECO = {
+  home: [[82, 562], [1447, 222, 145, 1518, 3963, 5228, 15226, 218, 13846]],
+  yellow: [[254, 62], [1447, 214, 612, 3963, 1824, 13358, 1100, 1819, 15226], 1447],
+  green: [[567, 1095], [739, 264, 220, 43952, 1197, 145, 268, 600, 663], 739],
+  blue: [[179, 180], [222, 66, 219, 5228, 4616, 600, 658, 15700, 1444], 222],
+  red: [[1438, 1439], [215, 67, 1537, 1518, 1823, 658, 20920, 4616, 15700], 215],
+  album: [[1095, 562], [67, 222, 1098, 88, 1518, 13846, 1100, 13358, 1823], 67] };
 
 /* ---------- 窗口长头发 ---------- */
 const hair = (k, t = '') => `<div class="hair b w-${k}" aria-hidden="true"><img src="hb-${k}.webp" alt=""></div><div class="hair f w-${k}"><img src="hf-${k}.webp" alt="">${t}</div>`;
@@ -86,7 +92,7 @@ $('#kids').innerHTML = Object.entries(WHO).map(([k, w], i) => `<section class="k
 <ul class="cm">${reply(w.cm)}</ul></div></article>${hair(k, `<h2 class="wa">${wa(w.title)}</h2>`)}</div><div class="strip" aria-hidden="true">${gif("f", DECO[k][2]).repeat(k === "x" ? 0 : 12)}</div>
 <div class="id" aria-hidden="true">${`<img src="id-${k}.webp" alt="">`.repeat(4)}</div></div></div></div></section>`).join('');
 
-for (const [k, [p, f]] of Object.entries(DECO)) $('#' + k).insertAdjacentHTML('beforeend', gif('p', p[0], 'pn a') + gif('p', p[1], 'pn b') + f.map((i, n) => gif('f', i, 'fly', `top:${70 + n * 74}px;animation-delay:${-n * 11 - 3}s`)).join(''));
+for (const [k, [p, f]] of Object.entries(DECO)) $('#' + k).insertAdjacentHTML('beforeend', gif('p', p[0], 'pn a') + gif('p', p[1], 'pn b'));
 $$('.cm .av:empty').forEach(e => { const a = AVA[+e.style.getPropertyValue('--i')]; if (a) e.innerHTML = gif('f', a); });
 
 /* ---------- 首页零件 ---------- */
@@ -344,6 +350,11 @@ function fit() {
 }
 $('#sw').onclick = e => { const v = e.target.dataset.v; if (!v || v === ver) return; const all = ['home', 'yellow', 'green', 'blue', 'red', 'album', 'gate', 'set', 'cut', 'last', 'after'], y = scr.scrollTop, id = all.filter(i => offs($('#' + i)) <= y + 5).pop() || 'home', q = (y - offs($('#' + id))) / $('#' + id).offsetHeight; ver = v; fit(); scr.scrollTop = offs($('#' + id)) + q * $('#' + id).offsetHeight; };
 if (!SHOW_SWITCH) $('#sw').remove();
+/* 满屏飘的小图：跟着人走，滑到谁的空间就换谁的。厂门口、剪头发、简历那几段不飘 */
+const floats = (k, f) => f.map((i, n) => { const up = n % 3 === 2, d = 15 + (n * 7) % 13; return gif('f', i, 'fly', `${up ? `left:${6 + (n * 31) % 76}%;top:auto;bottom:0` : `top:${(9 + n * 23) % 86}%`};--m:${up ? 'rise' : 'fly'};--d:${d}s;--y:${-((n * .37 + .2) % 1 * d).toFixed(1)}s;--r:${n % 2 && !up ? 'reverse' : 'normal'};--k:${[1, 1.35, .85, 1.5, 1.1][n % 5]}`); }).join('');
+$('#scr').insertAdjacentHTML('afterend', '<div id="sky" aria-hidden="true"></div>'); let skyK = '';
+const skyO = new IntersectionObserver(es => { for (const e of es) { const k = e.target.id; if (e.isIntersecting) { if (k !== skyK) { skyK = k; $('#sky').innerHTML = DECO[k] ? floats(k, DECO[k][1]) : ''; } } else if (k === skyK) { skyK = ''; $('#sky').textContent = ''; } } }, { root: scr, rootMargin: '-49% 0px -50% 0px' });
+Object.keys(DECO).forEach(k => skyO.observe($('#' + k)));
 const see = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('zz', !e.isIntersecting)), { root: scr, rootMargin: '160px' }); $$('#home,.kid,#album,#last').forEach(e => see.observe(e));
 table(); fit(); setWho(); addEventListener('resize', fit); document.fonts?.ready.then(measure);
 }

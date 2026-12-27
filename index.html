@@ -142,7 +142,7 @@ dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}dt{c
 .kid{position:relative;padding:330px 0 64px;overflow:hidden}
 .kid>.wrap,#album>.wrap{position:relative;z-index:1}
 .gf{image-rendering:pixelated;pointer-events:none}.pn{position:absolute;top:46px;z-index:2;width:84px;height:auto}.pn.a{left:max(8px,(100cqw - 1080px)/4 - 42px)}.pn.b{right:max(8px,(100cqw - 1080px)/4 - 42px)}
-.fly{position:absolute;z-index:0;left:0;width:56px;height:56px;object-fit:contain;animation:fly 38s linear infinite!important}@keyframes fly{0%{transform:translate(-80px,0)}25%{transform:translate(25cqw,50px)}50%{transform:translate(52cqw,-24px)}75%{transform:translate(78cqw,44px)}100%{transform:translate(105cqw,0)}}
+.fly{position:absolute;z-index:0;left:0;width:calc(56px*var(--k,1));height:calc(56px*var(--k,1));object-fit:contain;animation:var(--m,fly) var(--d,38s) linear var(--y,0s) infinite var(--r,normal)!important}.fly.top{z-index:4}@keyframes rise{0%{transform:translate(0,80px);opacity:0}8%{opacity:1}30%{transform:translate(46px,-36cqh)}60%{transform:translate(-40px,-78cqh)}90%{opacity:1}100%{transform:translate(20px,-128cqh);opacity:0}}@keyframes fly{0%{transform:translate(-80px,0)}25%{transform:translate(25cqw,50px)}50%{transform:translate(52cqw,-24px)}75%{transform:translate(78cqw,44px)}100%{transform:translate(105cqw,0)}}
 .strip{display:flex;gap:10px;height:40px;margin:-10px 0 20px;overflow:hidden}.strip img{height:32px;width:32px;object-fit:contain;flex:none}
 .kid .log .bar{padding:62px 14px 6px}.kid .head{margin-top:var(--top,0)}.kid .g{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:34px;align-items:start}
 .kid.r .g{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}.kid.r .pics{order:2}
@@ -158,7 +158,7 @@ dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}dt{c
 #green{--a:#8dff3a;--b:linear-gradient(#d6ff9a,#4fc414);--bt:#0d3300;--p:#0a2a06ec;--h:#c4ff5e;--t:#eaffdc;background:#4d7f0a url(sk-green.webp) center top/max(100%,1100px) auto repeat-y}
 #blue{--a:#7ab8ff;--b:linear-gradient(#cfe5ff,#3f74ff);--bt:#04104d;--p:#050a3ce8;--h:#8fe0ff;--t:#dce8ff;background:#5f05c4 url(sk-blue.webp) center top/max(100%,1100px) auto no-repeat}
 #red{--a:#ff3355;--b:linear-gradient(#ff9aa9,#e00030);--bt:#fff;--p:#1c0008ee;--h:#ff7d94;--t:#ffe3e8;background:#0a0a0a url(sk-red.webp) center top/max(100%,1100px) auto no-repeat}
-@container s (max-width:760px){.kid .g .pics,.kid.r .g .pics{order:2!important}.kid{padding:240px 0 44px;background-size:auto 520px!important;background-position:82% 0!important}#album{background-size:auto 640px;background-position:76% 0;padding-top:240px}.pn{top:0;width:42px}.pn.a{left:10px}.pn.b{right:10px;top:56px}.fly{width:40px;height:40px}.strip{margin-top:-14px;height:34px}.strip img{height:26px;width:26px}.kid .g,.kid.r .g{grid-template-columns:minmax(0,1fr);gap:20px}.kid.r .pics{order:0}.kid .wa{left:-4px;bottom:34px;font-size:min(10.6cqw,54px)}.kid .pics{margin-top:0}.pics .ph:nth-child(1){height:112cqw}.pics .ph:nth-child(n+2){height:60cqw}}
+@container s (max-width:760px){.kid .g .pics,.kid.r .g .pics{order:2!important}.kid{padding:240px 0 44px;background-size:auto 520px!important;background-position:82% 0!important}#album{background-size:auto 640px;background-position:76% 0;padding-top:240px}.pn{top:0;width:42px}.pn.a{left:10px}.pn.b{right:10px;top:56px}.fly{width:calc(42px*var(--k,1));height:calc(42px*var(--k,1))}.strip{margin-top:-14px;height:34px}.strip img{height:26px;width:26px}.kid .g,.kid.r .g{grid-template-columns:minmax(0,1fr);gap:20px}.kid.r .pics{order:0}.kid .wa{left:-4px;bottom:34px;font-size:min(10.6cqw,54px)}.kid .pics{margin-top:0}.pics .ph:nth-child(1){height:112cqw}.pics .ph:nth-child(n+2){height:60cqw}}
 </style>
 <div id="kids"></div>
 
@@ -237,6 +237,7 @@ dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px}dt{c
 #px{z-index:2;transform:translateZ(0)}#cv{z-index:3;will-change:opacity}
 /* 竖着的手机看电脑版：窗口放大，不然字只有蚂蚁大 */
 @container s (min-width:761px) and (max-aspect-ratio:1/1){#post,#chat{left:32px;right:32px;width:auto;top:190px;border-width:4px}#post .bar,#chat .bar{font-size:34px;padding:14px 20px}#post .in{padding:26px 32px}#post h2{font-size:46px}#post p{font-size:36px;line-height:1.6;margin-top:20px}#chat .in{padding:24px;gap:16px;min-height:0}#chat p{font-size:34px;padding:8px 24px}#chat p.me{font-size:36px}#chat p.no,#chat.late p:nth-child(-n+4){display:none!important}#stamp{font-size:56px;right:44px;bottom:60px}}
+#sky{position:absolute;inset:0;z-index:40;overflow:hidden;pointer-events:none;container:s/size}#shell.frame #sky{inset:46px 14px 60px}#sky .fly{z-index:auto;will-change:transform}
 </style>
 <section id="last"><div id="ls">
 <div id="cv"><h2>个人简历</h2><table id="tb"></table></div>
