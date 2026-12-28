@@ -286,26 +286,37 @@ function sweep(p) {
 
 /* ---------- 滚动 ---------- */
 const track = el => { const h = el.offsetHeight - scr.clientHeight; return clamp((scr.scrollTop - el.offsetTop) / h); };
-/* ---------- 右下角的 QQ 消息：谁的空间就响谁的，每条只来一次。厂门口往后就不响了 ---------- */
+/* ---------- 右下角的 QQ 消息：这是一个陌生人的电脑，他在看别人的空间，弹的是他自己的 QQ。时间随机、顺序随机，每条只来一次；厂门口往后不响 ---------- */
 const secOf = () => { const m = scr.scrollTop + scr.clientHeight / 2; return SEC.filter(i => offs($('#' + i)) <= m).pop() || 'home'; };
-const MSG = {
-  home: [['给力的男生', 15, '大黑哥，妗兲還洧沒洧位置']],
-  yellow: [['舅舅', 16, '声音关小点，明天还要上班。'], ['守田', 16, '明天几点去理发店？']],
-  green: [['守田', 'x', '快去看看吧。', 'QQ農場', '守田 的蘿蔔成熟了']],
-  blue: [['妹妹', 14, '哥，毛衣收到了，刚好。你自己买了没有？'], ['妹妹', 14, '寒假票买好了，你今年回不回']],
-  red: [['', 16, '附加消息：我是妈妈，用你表弟的号加的。', '系統消息', '有人請求加你為好友']],
-  album: [['妖娆の丶侽亽', 1, '大頭貼嘟放仩唻ㄋ，洎己唻偷']],
-  photos: [['花下〆祭相思﹌', 3, '騎單車那張傳給涐，涐妹說想看']] };
-let inside = false, ringS = '', ringT = 0, ringAt = -1e5, hideT = 0;
+const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+const MSG = [...mix([['妹妹', 14, '哥，毛衣收到了，刚好。你自己买了没有？'],
+  ['', 16, '附加消息：我是妈妈，用你表弟的号加的。', '系統消息', '有人請求加你為好友'],
+  ['舅舅', 16, '声音关小点，明天还要上班。'],
+  ['守田', 'x', '快去看看吧。', 'QQ農場', '守田 的蘿蔔成熟了']]),
+...mix([['', 16, '您的上网时间还剩 10 分钟。', '網吧提示', '餘額不足'],
+  ['老乡', 12, '我们厂还在招人，你来不来'],
+  ['妹妹', 14, '寒假票买好了，你今年回不回'],
+  ['那妞太任性', 10, '在嗎'],
+  ['舅舅', 16, '头发剪了没有，明天面试'],
+  ['妹妹', 14, '我们寝室的人都说你头像好奇怪，哈哈'],
+  ['', 16, '附加消息：在吗，我是妈妈。', '系統消息', '有人請求加你為好友'],
+  ['ベ純情小莮子', 11, '踩ㄋ，記嘚囬踩'],
+  ['', 'x', '你的好友偷走了 3 个萝卜。', 'QQ農場', '你的蘿蔔被偷了'],
+  ['初中同学', 6, '过年聚会，你回来吗'],
+  ['网管', 15, '17 号机，还续不续'],
+  ['老乡', 12, '这边包吃住，就是加班多，你想好']])];
+{ const l = MSG.flatMap((m, i) => m[0] === '老乡' ? [i] : []), [x, y] = l; if (MSG[x][2].startsWith('这边')) [MSG[x], MSG[y]] = [MSG[y], MSG[x]]; } // 老乡两句有先后
+let inside = false, quiet = false, ringT = 0, hideT = 0;
 $('#shell').insertAdjacentHTML('beforeend', '<div id="qqw"><div id="qq" class="win" role="status"></div></div>');
 const unring = () => { clearTimeout(hideT); $('#qq').classList.remove('on'); };
 const ringIn = ms => { clearTimeout(ringT); ringT = setTimeout(pop, ms); };
-function ring(s) { if (!inside || s === ringS) return; ringS = s; clearTimeout(ringT); if (!MSG[s]) return unring(); if (MSG[s].length) ringIn(Math.max(3200 + Math.random() * 1800, ringAt + 14000 - performance.now())); }
+const later = (a, b) => ringIn((a + Math.random() * (b - a)) * 1000);
+function ring(s) { if (!inside) return; const h = ['gate', 'set', 'cut', 'last', 'after'].includes(s); if (h === quiet) return; quiet = h; if (h) { clearTimeout(ringT); unring(); } else later(3, 8); }
 function pop() {
-  const s = ringS, q = MSG[s]; if (!q?.length) return; if (document.hidden || $('#lb').classList.contains('on')) return ringIn(3000);
-  const [n, a, t, bar = 'QQ消息', head = `${n} 給你發來了一條信息`] = q.shift(), el = $('#qq'); ringAt = performance.now();
+  if (!MSG.length || quiet) return; if (document.hidden || $('#lb').classList.contains('on')) return ringIn(3000);
+  const [n, a, t, bar = 'QQ消息', head = `${n} 給你發來了一條信息`] = MSG.shift(), el = $('#qq');
   el.innerHTML = `<div class="bar"><span>${bar}</span><button class="qx" aria-label="关闭">×</button></div><div class="in">${a === 'x' ? RAD : `<i class="av" style="--i:${a}"></i>`}<div><b>${head}</b><p>${t}</p></div></div>`;
-  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); sfx.qq(); clearTimeout(hideT); hideT = setTimeout(unring, 9000); if (q.length) ringIn(45000);
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); sfx.qq(); clearTimeout(hideT); hideT = setTimeout(unring, 6500); later(8, 17);
 }
 const RAD = '<svg class="av" viewBox="0 0 16 16" shape-rendering="crispEdges" style="background:#8fd84a"><path fill="#1d7a1a" d="M7 1h2v5H7zM4 2h2v1h1v2H6V4H4zM10 2h2v2h-2v1H9V3h1z"/><path fill="#12051f" d="M5 5h6v1h1v5h-1v2h-1v1H9v1H7v-1H6v-1H5v-2H4V6h1z"/><path fill="#fff" d="M5 6h6v5h-1v2H9v1H7v-1H6v-2H5z"/><path fill="#ffb3cf" d="M9 7h2v3h-1v1H9z"/></svg>';
 document.addEventListener('click', e => e.target.closest('#qq') && unring());
@@ -381,25 +392,22 @@ const noise = { n: null, last: 0, hot: 0, level(w, b, p) {
   if (p) { const m = ac.currentTime; if (m > (this.g || 0)) { this.g = m + .75 - x * .67 + R() * .3 * (1 - x); sfx.glitch(.08 + R() * .2, .4 * R(), .3 + x * 1.1); } }
 }, kill() { this.hot = 0; if (!this.n) return; const t = ac.currentTime; for (const k in this.n) { const g = this.n[k].g.gain; g.cancelScheduledValues(t); g.setValueAtTime(0, t); } if (cutg) { cutg.gain.setValueAtTime(0, t); cutg.gain.setValueAtTime(1, t + .025); } } };
 const note = (f, t, d, type, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f * (.94 + .06 * clamp(life * 3)); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d); };
-/* 背景歌：同一个文件夹里有 bgm.mp3 就放它，先压成 8bit；没有就放自己写的那段 */
-let disc = null, spot = 0, was = 0, jam = -1, src, sg;
-const crush = x => { // 采样率压到七千多、只留十几格音量，再掺一点方波
-  const n = x.length, y = new Float32Array(n), R = 22050; let e = 0, lo = 0, hi = 0, h = 0, m = 0;
-  for (let i = 0; i < n; i++) { const v = x[i]; e = Math.max(Math.abs(v), e * .9994); hi += (v - hi) * .35; lo += (hi - lo) * .03; if (i % 3 === 0) { const s = e > .002 ? v / e : 0; h = (Math.round(s * 7) / 7 * .68 + Math.sign(hi - lo) * .32) * Math.round(e * 15) / 15; } y[i] = h; m = Math.max(m, Math.abs(h)); }
-  if (m) for (let i = 0; i < n; i++) y[i] /= m; return y; };
-const discIn = location.protocol === 'file:' ? null : fetch('bgm.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 22050, 22050).decodeAudioData(b, ok, no))).then(b => { const o = new Float32Array(b.length); for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < o.length; i++) o[i] += d[i] / b.numberOfChannels; } b.copyToChannel(crush(o), 0); for (let c = 1; c < b.numberOfChannels; c++) b.copyToChannel(b.getChannelData(0), c); disc = b; $('#song').textContent = '《金色年华》'; }).catch(() => {});
-const spin2 = from => { try { src?.stop(); } catch {} src = null; if (from == null) return; sg ??= (() => { const g = ac.createGain(); g.gain.value = 0; g.connect(out); return g; })(); src = ac.createBufferSource(); src.buffer = disc; src.loop = true; if (jam >= 0) { src.loopStart = jam; src.loopEnd = Math.min(disc.duration, jam + .46); } src.connect(sg); src.start(0, from % disc.duration); };
+/* 背景歌：bgm.js 里是处理成 8bit 的《金色年华》；万一没加载出来，就放自己写的那段 */
+let disc = null, wait8 = true, spot = 0, was = 0, jam = -1, src, sg;
+setTimeout(() => wait8 = false, 12000);
+{ const s = document.createElement('script'); s.src = 'bgm.js?v=5fe246f9'; s.onerror = () => wait8 = false; s.onload = async () => { try { const a = Uint8Array.from(atob(window.BGM), c => c.charCodeAt(0)).buffer; window.BGM = null; disc = await new Promise((ok, no) => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 32000, 32000).decodeAudioData(a, ok, no)); $('#song').textContent = '《金色年华》'; } catch {} wait8 = false; }; document.head.append(s); }
+const spin2 = from => { try { src?.stop(); } catch {} src = null; if (from == null) return; sg ??= (() => { const g = ac.createGain(); g.gain.value = 0; g.connect(out); return g; })(); src = ac.createBufferSource(); src.buffer = disc; src.loop = true; if (jam >= 0) { src.loopStart = jam; src.loopEnd = Math.min(disc.duration, jam + .337); } src.connect(sg); src.start(0, from % disc.duration); };
 const play8 = inG => { // 越往下越慢越小；厂门口卡在一小截上；保安说「剪了再来」就断
   const t = ac.currentTime, r = .4 + .6 * life, stuck = inG && gs < 8; if (stuck !== jam >= 0 || !src) { jam = stuck ? Math.min(spot % disc.duration, disc.duration - .5) : -1; spin2(spot); }
   if (!stuck) spot += (t - was) * r; was = t; src.playbackRate.setTargetAtTime(r, t, .08);
   sg.gain.setTargetAtTime(life < .012 || (inG && gs === 8) ? 0 : .15 * Math.min(1, life * 1.6) * (seeL && goal > .02 ? .45 : 1), t, .06); };
-const loop = () => { const d = .17 / (.35 + .65 * life); const gate8 = seeG && gs > 0 && gp > .15; if (disc) { play8(gate8); step++; next = ac.currentTime + .05; } else while (next < ac.currentTime + .15) { const inG = seeG && gs > 0 && gp > .15; if (inG && gs < 8) step = 16 + step % 5; if (life > .01 && !(inG && gs === 8)) { const v = .06 * Math.min(1, life * 1.6) * (seeL && goal > .02 ? .45 : 1), n = LEAD[step % 64], b = BASS[(step >> 3) % 8]; if (n && (life > .3 || step % 4 === 0)) note(N(n), next, d * 2.6, 'square', v); if (step % 4 === 0) note(N(b), next, d * 3.4, 'triangle', v * 2.6); if (life > .6 && step % 2) note(N(b + 24 + [0, 7, 12, 7][(step >> 1) % 4]), next, d, 'square', v * .3); } step++; next += d; }
+const loop = () => { const d = .17 / (.35 + .65 * life); const gate8 = seeG && gs > 0 && gp > .15; if (disc) { play8(gate8); step++; next = ac.currentTime + .05; } else if (wait8) next = ac.currentTime + .05; else while (next < ac.currentTime + .15) { const inG = seeG && gs > 0 && gp > .15; if (inG && gs < 8) step = 16 + step % 5; if (life > .01 && !(inG && gs === 8)) { const v = .06 * Math.min(1, life * 1.6) * (seeL && goal > .02 ? .45 : 1), n = LEAD[step % 64], b = BASS[(step >> 3) % 8]; if (n && (life > .3 || step % 4 === 0)) note(N(n), next, d * 2.6, 'square', v); if (step % 4 === 0) note(N(b), next, d * 3.4, 'triangle', v * 2.6); if (life > .6 && step % 2) note(N(b + 24 + [0, 7, 12, 7][(step >> 1) % 4]), next, d, 'square', v * .3); } step++; next += d; }
   if (step % 2 === 0) $$('#eq i').forEach((e, i) => e.style.height = 8 + Math.random() * 88 * life * (1 - i / 40) + '%'); };
 wear($('#mh'), 'red');
 const music = on => { mute = !on; $('#mh').classList.toggle('on', on); clearInterval(timer); timer = 0; if (on) { unlock(); next = was = ac.currentTime + .05; timer = setInterval(loop, 60); } else { if (src) spin2(null); $$('#eq i').forEach(e => e.style.height = '8%'); } $('#play').textContent = on ? '■ 停止' : '▶ 播放'; $('#play0').textContent = on ? '■ 關背景音樂' : '♪ 開背景音樂'; };
 const toggle = () => music(!timer);
 /* 進門：點一下，門開，音樂響 */
-const door = $('#door'); if (door) { $('#scr').inert = true; const come = () => { if (door.classList.contains('open')) return; door.classList.add('open'); $('#scr').inert = false; music(true); setTimeout(sfx.knock, 90); inside = true; ring(secOf()); setTimeout(() => door.remove(), 900); }; door.onclick = come; $('#in').focus({ preventScroll: true }); document.addEventListener('WeixinJSBridgeReady', () => { if (!mute) unlock(); }); }
+const door = $('#door'); if (door) { $('#scr').inert = true; const come = () => { if (door.classList.contains('open')) return; door.classList.add('open'); $('#scr').inert = false; music(true); setTimeout(sfx.knock, 90); inside = true; later(3, 6); setTimeout(() => door.remove(), 900); }; door.onclick = come; $('#in').focus({ preventScroll: true }); document.addEventListener('WeixinJSBridgeReady', () => { if (!mute) unlock(); }); }
 $('#play').onclick = $('#play0').onclick = toggle;
 /* 点东西的声音：拍照、翻相册、普通按钮各是各的。简历出来以后就没声了 */
 document.addEventListener('click', e => { const t = e.target.closest('button,a,[data-p],[data-s]'); if (!t || t.closest('#door,#lbp,#lbq,#lbx,#after')) return; if (t.closest('.bk')) sfx.book(); else if (t.matches('[data-p],[data-s]')) sfx.shot(); else if (t.closest('#sw')) sfx.turn(); else if (t.closest('#qq')) sfx.shut(); else sfx.tap(); }, true);
